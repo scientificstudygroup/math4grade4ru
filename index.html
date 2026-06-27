@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro100% — Модуль 4: Изменения +/− %</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#2563EB;--blue-l:#DBEAFE;--blue-d:#1E40AF;
+  --green:#16A34A;--green-l:#DCFCE7;
+  --amber:#D97706;--amber-l:#FEF3C7;--amber-d:#92400E;
+  --red:#DC2626;--red-l:#FEE2E2;--red-d:#991B1B;
+  --purple:#7C3AED;--purple-l:#EDE9FE;
+  --gray:#F1F5F9;--dark:#1E293B;--mid:#64748B;--white:#FFFFFF;
+  --radius:14px;--radius-sm:8px;--shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito Sans',sans-serif;background:#F0F4FF;color:var(--dark);min-height:100vh;}
+h1,h2,.badge,.task-title,.day-title{font-family:'Nunito',sans-serif;}
+
+.header{background:var(--blue);color:white;padding:20px 24px 16px;position:sticky;top:0;z-index:100;box-shadow:0 2px 16px rgba(37,99,235,0.3);}
+.header-top{display:flex;align-items:center;justify-content:space-between;max-width:680px;margin:0 auto;}
+.logo{font-size:28px;font-weight:900;letter-spacing:-1px;}
+.logo span{color:#93C5FD;}
+.module-badge{background:rgba(255,255,255,0.2);border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600;}
+.progress-bar{max-width:680px;margin:12px auto 0;height:6px;background:rgba(255,255,255,0.25);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:white;border-radius:3px;transition:width 0.5s ease;}
+.progress-text{max-width:680px;margin:6px auto 0;display:flex;justify-content:space-between;font-size:12px;opacity:0.8;}
+
+.main{max-width:680px;margin:0 auto;padding:20px 16px 60px;}
+
+.day-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;}
+.day-tab{background:white;border:2px solid transparent;border-radius:var(--radius-sm);padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.2s;font-family:'Nunito',sans-serif;font-weight:700;}
+.day-tab .tab-num{font-size:18px;display:block;}
+.day-tab .tab-label{font-size:11px;color:var(--mid);display:block;margin-top:2px;}
+.day-tab.active{border-color:var(--blue);background:var(--blue-l);}
+.day-tab.done .tab-num::after{content:" ✓";color:var(--green);font-size:14px;}
+.day-tab:hover:not(.active){border-color:#CBD5E1;}
+
+.day-content{display:none;}
+.day-content.active{display:block;}
+
+.day-banner{border-radius:var(--radius);padding:20px 22px;margin-bottom:20px;color:white;}
+.day-banner.d1{background:linear-gradient(135deg,#2563EB,#1D4ED8);}
+.day-banner.d2{background:linear-gradient(135deg,#16A34A,#15803D);}
+.day-banner.d3{background:linear-gradient(135deg,#7C3AED,#6D28D9);}
+.day-banner.d4{background:linear-gradient(135deg,#DC2626,#B91C1C);}
+.day-title{font-size:20px;font-weight:800;margin-bottom:4px;}
+.day-sub{font-size:13px;opacity:0.85;}
+
+.card{background:white;border-radius:var(--radius);padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow);}
+.card-info{border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:14px 16px;margin-bottom:16px;}
+.card-info.blue{background:var(--blue-l);border-left:4px solid var(--blue);}
+.card-info.green{background:var(--green-l);border-left:4px solid var(--green);}
+.card-info.amber{background:var(--amber-l);border-left:4px solid var(--amber);}
+.card-info.purple{background:var(--purple-l);border-left:4px solid var(--purple);}
+.card-info.red{background:var(--red-l);border-left:4px solid var(--red);}
+.info-title{font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px;}
+.info-body{font-size:14px;line-height:1.7;}
+
+.task-num{font-size:12px;color:var(--purple);font-weight:700;font-family:'Nunito',sans-serif;}
+.task-title{font-size:16px;font-weight:700;margin-bottom:12px;}
+
+.dialog{display:flex;gap:10px;margin:10px 0;}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:800;font-family:'Nunito',sans-serif;}
+.avatar.tim{background:var(--blue-l);color:var(--blue);}
+.avatar.sofia{background:var(--red-l);color:var(--red);}
+.bubble{background:var(--gray);border-radius:0 var(--radius-sm) var(--radius-sm) var(--radius-sm);padding:10px 14px;font-size:13px;line-height:1.6;flex:1;font-style:italic;}
+.bubble.tim{background:var(--blue-l);border-radius:var(--radius-sm) 0 var(--radius-sm) var(--radius-sm);}
+.bubble.sofia{background:var(--red-l);}
+
+.code-block{background:#F0FDF4;color:#166534;border:1.5px solid #86EFAC;border-radius:var(--radius-sm);padding:14px 16px;font-family:'Courier New',monospace;font-size:14px;line-height:1.8;margin:10px 0;}
+
+.data-table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;}
+.data-table th{background:var(--blue);color:white;padding:8px 10px;text-align:left;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;}
+.data-table th:first-child{border-radius:8px 0 0 0;}
+.data-table th:last-child{border-radius:0 8px 0 0;}
+.data-table td{padding:8px 10px;border-bottom:1px solid #F1F5F9;}
+.data-table tr:nth-child(even) td{background:var(--gray);}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table.green th{background:var(--green);}
+.data-table.purple th{background:var(--purple);}
+.data-table.red th{background:var(--red);}
+.data-table.amber th{background:var(--amber);}
+
+.fill-input{width:60px;padding:6px;border:2px solid #CBD5E1;border-radius:6px;font-size:15px;text-align:center;font-family:'Nunito',sans-serif;font-weight:700;}
+.fill-input:focus{outline:none;border-color:var(--blue);}
+
+.btn-check{background:var(--blue);color:white;border:none;border-radius:var(--radius-sm);padding:10px 20px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;margin-top:12px;transition:all 0.2s;}
+.btn-check:hover{opacity:0.9;}
+.btn-check.green{background:var(--green);}
+.btn-check.purple{background:var(--purple);}
+.btn-check.red{background:var(--red);}
+.btn-check.amber{background:var(--amber);}
+.btn-clear{background:transparent;color:var(--mid);border:1.5px solid #CBD5E1;border-radius:var(--radius-sm);padding:10px 16px;font-family:'Nunito',sans-serif;font-weight:600;font-size:14px;cursor:pointer;transition:all 0.2s;margin-top:12px;margin-left:8px;}
+.btn-clear:hover{border-color:var(--blue);color:var(--blue);}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+
+.pct-btn{background:white;border:2px solid #CBD5E1;border-radius:20px;padding:6px 16px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:background 0.1s,border-color 0.1s,color 0.1s;-webkit-appearance:none;}
+.pct-btn:hover:not(.selected){border-color:var(--blue);color:var(--blue);}
+.pct-btn.selected,.pct-btn.selected:hover,.pct-btn.selected:focus,.pct-btn.selected:active{background:#2563EB!important;border-color:#2563EB!important;color:white!important;}
+
+.answer-box{border-radius:var(--radius-sm);padding:12px 16px;margin-top:12px;font-size:14px;display:none;}
+.answer-box.visible{display:block;}
+
+.task-item{background:var(--gray);border-radius:8px;padding:10px 14px;margin-bottom:8px;}
+.task-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0;}
+
+@media(max-width:480px){
+  .day-tab .tab-label{display:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">Pro<span>100</span>%</div>
+    <div class="module-badge">М4 — Изменения +/− %</div>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-text"><span id="progressText">День 1 из 4</span><span id="progressPct">0%</span></div>
+</div>
+
+<div class="main">
+
+<div class="card-info blue" style="margin-bottom:16px;">
+  <div class="info-title">🏆 Финальный модуль курса</div>
+  <table class="data-table" style="margin:0;">
+    <tr><th>Вопрос</th><th>Формула</th><th>Модуль</th></tr>
+    <tr><td>Найти W</td><td>W = G × p ÷ 100</td><td>М2</td></tr>
+    <tr><td>Найти p%</td><td>p = W ÷ G × 100</td><td>М2</td></tr>
+    <tr><td>Найти G</td><td>G = W × 100 ÷ p</td><td>М3</td></tr>
+    <tr><td>Новое после изменения</td><td>новое = старое × (1 ± p/100)</td><td>М4</td></tr>
+    <tr><td>Процент изменения</td><td>p = (новое−старое) ÷ старое × 100</td><td>М4</td></tr>
+    <tr><td>Несколько изменений подряд</td><td>умножаем коэффициенты</td><td>М4</td></tr>
+  </table>
+</div>
+
+<!-- TABS -->
+<div class="day-tabs">
+  <div class="day-tab active" onclick="switchDay(1)" id="tab1"><span class="tab-num">1</span><span class="tab-label">Новое значение</span></div>
+  <div class="day-tab" onclick="switchDay(2)" id="tab2"><span class="tab-num">2</span><span class="tab-label">% изменения</span></div>
+  <div class="day-tab" onclick="switchDay(3)" id="tab3"><span class="tab-num">3</span><span class="tab-label">Несколько изменений</span></div>
+  <div class="day-tab" onclick="switchDay(4)" id="tab4"><span class="tab-num">4</span><span class="tab-label">Финал</span></div>
+</div>
+
+<!-- ══ ДЕНЬ 1 ══ -->
+<div class="day-content active" id="day1">
+  <div class="day-banner d1">
+    <div class="day-title">День 1 — Новое значение после изменения</div>
+    <div class="day-sub">Два способа + коэффициенты + сложный процент</div>
+  </div>
+
+  <div class="dialog"><div class="avatar tim">Т</div><div class="bubble tim">Куртка 80€, цена выросла на 15%. Какая новая цена?</div></div>
+  <div class="dialog"><div class="avatar sofia">С</div><div class="bubble sofia">Два способа: два шага или один коэффициент. Второй быстрее.</div></div>
+
+  <div class="card-info blue">
+    <div class="info-title">📌 Два способа</div>
+    <div class="info-body"><strong>Способ 1 — Два шага:</strong></div>
+    <div class="code-block">Шаг 1: найти изменение (p% от G)
+Шаг 2: прибавить к G или вычесть из G
+
+Пример: 80 × 15% = 12€ → 80 + 12 = 92€</div>
+    <div class="info-body" style="margin-top:10px;"><strong>Способ 2 — Один шаг (коэффициент):</strong></div>
+    <div class="code-block">Увеличение на p% → × (1 + p/100)
+Уменьшение на p% → × (1 − p/100)
+
+Пример: 80 × 1,15 = 92€</div>
+    <div class="info-body">Почему 1,15? Новая цена = 100% + 15% = 115% = 1,15</div>
+  </div>
+
+  <div class="card-info blue">
+    <div class="info-title">📌 Таблица коэффициентов</div>
+    <table class="data-table" style="margin:0;">
+      <tr><th>Изменение</th><th>Коэффициент</th><th>Пример (от 80)</th></tr>
+      <tr><td>+10%</td><td>× 1,1</td><td>88</td></tr>
+      <tr><td>+25%</td><td>× 1,25</td><td>100</td></tr>
+      <tr><td>+50%</td><td>× 1,5</td><td>120</td></tr>
+      <tr><td>+100%</td><td>× 2</td><td>160</td></tr>
+      <tr><td>−10%</td><td>× 0,9</td><td>72</td></tr>
+      <tr><td>−25%</td><td>× 0,75</td><td>60</td></tr>
+      <tr><td>−50%</td><td>× 0,5</td><td>40</td></tr>
+      <tr><td>−20%</td><td>× 0,8</td><td>64</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 1.1</div>
+    <div class="task-title">Базовые вычисления — коэффициент и новое значение</div>
+    <div id="task11"></div>
+    <div class="btn-row">
+      <button class="btn-check" onclick="check11()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset11()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans11"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 1.2</div>
+    <div class="task-title">Выбери правильный коэффициент</div>
+    <div id="task12"></div>
+    <div class="btn-row">
+      <button class="btn-check green" onclick="check12()">Проверить ✓</button>
+    </div>
+    <div class="answer-box" id="ans12"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 1.3</div>
+    <div class="task-title">Два способа — один ответ</div>
+    <div class="info-body" style="margin-bottom:10px;">Дерево высотой 37 м растёт на 8% в год. Какой будет высота через год?</div>
+    <table class="data-table">
+      <tr><td>Способ 1</td><td>8% от 37 = 2,96 м → 37 + 2,96 = 39,96 м</td></tr>
+      <tr><td>Способ 2</td><td>37 × 1,08 = 39,96 м ✓</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★★ Задание 1.4</div>
+    <div class="task-title">Заполни таблицу</div>
+    <div id="task14"></div>
+    <div class="btn-row">
+      <button class="btn-check purple" onclick="check14()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset14()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans14"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">Пример 1.6</div>
+    <div class="task-title">Бонус Софии — реальные задачи</div>
+    <table class="data-table">
+      <tr><th>Задача</th><th>Решение</th><th>Ответ</th></tr>
+      <tr><td>Матч смотрели 5,4 млн. +8% в следующем году.</td><td>5,4 × 1,08</td><td>5,832 млн</td></tr>
+      <tr><td>720 учеников. −2,5% в следующем году.</td><td>720 × 0,975</td><td>702 ученика</td></tr>
+      <tr><td>Авто 7,3 л/100 км. Новое значение на 15% меньше.</td><td>7,3 × 0,85</td><td>6,205 л/100 км</td></tr>
+      <tr><td>Зарплата 3145€, повышение на 6%.</td><td>3145 × 1,06</td><td>3333,70€</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">Пример 1.7</div>
+    <div class="task-title">Бонус Софии — Сложный процент 🌱</div>
+    <div class="info-body" style="margin-bottom:10px;">Анна положила 1000€ под 5% годовых. Каждый год банк добавляет 5% к тому, что уже есть на счёте.</div>
+    <div class="code-block">Год 1:  1000 × 1,05 = 1050,00€
+Год 2:  1050 × 1,05 = 1102,50€
+Год 3:  1102,50 × 1,05 = 1157,63€</div>
+    <table class="data-table">
+      <tr><th>Лет</th><th>Сложный %</th><th>Простой % (5%×1000/год)</th><th>Разница</th></tr>
+      <tr><td>5</td><td>1276,28€</td><td>1250€</td><td>26,28€</td></tr>
+      <tr><td>10</td><td>1628,89€</td><td>1500€</td><td>128,89€</td></tr>
+      <tr><td>20</td><td>2653,30€</td><td>2000€</td><td>653,30€</td></tr>
+      <tr><td>30</td><td>4321,94€</td><td>2500€</td><td>1821,94€</td></tr>
+    </table>
+    <div class="dialog" style="margin-top:10px;"><div class="avatar tim">Т</div><div class="bubble tim">За 30 лет разница почти 1822€?!</div></div>
+    <div class="dialog"><div class="avatar sofia">С</div><div class="bubble sofia">Вот почему стоит начинать копить с молодости. Сложный процент — мощнейший финансовый инструмент.</div></div>
+  </div>
+</div>
+
+<!-- ══ ДЕНЬ 2 ══ -->
+<div class="day-content" id="day2">
+  <div class="day-banner d2">
+    <div class="day-title">День 2 — На сколько % изменилось?</div>
+    <div class="day-sub">Процент изменения + абсолютное vs относительное изменение</div>
+  </div>
+
+  <div class="dialog"><div class="avatar tim">Т</div><div class="bubble tim">Вчера мы знали процент и находили новое значение. Сегодня наоборот — знаем старое и новое.</div></div>
+  <div class="dialog"><div class="avatar sofia">С</div><div class="bubble sofia">Вопрос «на сколько %?» встречается везде: цены, зарплаты, население, спорт.</div></div>
+
+  <div class="card-info green">
+    <div class="info-title">📌 Формула процента изменения</div>
+    <div style="font-size:18px;font-weight:800;text-align:center;padding:10px 0;color:var(--green);">Процент изменения = (Новое − Старое) ÷ Старое × 100</div>
+    <div class="info-body">Если результат > 0 — увеличение (+%). Если < 0 — уменьшение (−%).</div>
+    <div class="code-block">Пример 1: 1 м → 1,1 м. (1,1−1)÷1×100 = +10%
+Пример 2: 50€ → 40€. (40−50)÷50×100 = −20%</div>
+  </div>
+
+  <div class="card-info green">
+    <div class="info-title">📌 Абсолютное vs относительное изменение</div>
+    <div class="info-body">
+      <strong>Абсолютное</strong> = Новое − Старое (в единицах: €, кг, человек...)<br>
+      <strong>Относительное</strong> = процент изменения относительно старого значения
+    </div>
+    <div class="code-block">Пример: зарплата 2000€ → 2100€
+Абсолютное: +100€
+Относительное: 100÷2000×100 = +5%</div>
+    <div class="info-body" style="color:var(--red-d);font-weight:600;">Маленькая база → большой процент даже от маленького абсолютного изменения!</div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 2.1</div>
+    <div class="task-title">Базовые вычисления процента изменения</div>
+    <div id="task21"></div>
+    <div class="btn-row">
+      <button class="btn-check green" onclick="check21()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset21()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans21"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 2.2</div>
+    <div class="task-title">Абсолютное и относительное изменение</div>
+    <div id="task22"></div>
+    <div class="btn-row">
+      <button class="btn-check green" onclick="check22()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset22()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans22"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 2.3</div>
+    <div class="task-title">Счёт в уме — без калькулятора</div>
+    <div id="task23"></div>
+    <div class="btn-row">
+      <button class="btn-check purple" onclick="check23()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset23()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans23"></div>
+    <div class="dialog" style="margin-top:10px;"><div class="avatar sofia">С</div><div class="bubble sofia">80→100 — это +25%, а не +20%! Всегда считай от СТАРОГО значения.</div></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★★ Задание 2.4</div>
+    <div class="task-title">Расставь от большего к меньшему % изменения</div>
+    <table class="data-table">
+      <tr><th>Ситуация</th><th>Абсолютное</th><th>Относительное %</th></tr>
+      <tr><td>Зарплата: 2000€ → 2100€</td><td>+100€</td><td>+5%</td></tr>
+      <tr><td>Карманные деньги: 10€ → 17€</td><td>+7€</td><td style="color:var(--red);font-weight:700;">+70% ← самый большой!</td></tr>
+      <tr><td>Авто: 20 000€ → 21 000€</td><td>+1000€</td><td>+5%</td></tr>
+      <tr><td>Вес: 40 кг → 44 кг</td><td>+4 кг</td><td>+10%</td></tr>
+    </table>
+    <div class="dialog" style="margin-top:10px;"><div class="avatar tim">Т</div><div class="bubble tim">Карманные деньги выросли сильнее всего в % — хотя в евро меньше всего!</div></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">Пример 2.6</div>
+    <div class="task-title">Бонус Софии — реальные задачи</div>
+    <table class="data-table">
+      <tr><th>Задача</th><th>Решение</th><th>Ответ</th></tr>
+      <tr><td>Растение: 1 м → 1,1 м. На сколько % выросло?</td><td>(1,1−1)÷1×100</td><td>+10%</td></tr>
+      <tr><td>Жираф: 65 кг → 750 кг. На сколько % стал тяжелее?</td><td>(750−65)÷65×100</td><td>≈+1054%!</td></tr>
+      <tr><td>Продали 646 — на 5% меньше. Сколько было в прошлом году?</td><td>646×100÷95</td><td>≈680</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">Пример 2.7</div>
+    <div class="task-title">Бонус Софии — процентные пункты vs процент изменения</div>
+    <table class="data-table">
+      <tr><th>Ситуация</th><th>Процентные пункты</th><th>Относительное изменение %</th></tr>
+      <tr><td>Партия: 10% → 15% голосов</td><td>+5 п. п.</td><td>+50% относительного роста</td></tr>
+      <tr><td>Безработица: 8% → 6%</td><td>−2 п. п.</td><td>(6−8)÷8×100 = −25%</td></tr>
+    </table>
+    <div class="card-info amber" style="margin-top:10px;">
+      <div class="info-body">⚠️ Правительство скажет: «безработица упала на 25%» — математически верно, но без контекста это манипуляция!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ДЕНЬ 3 ══ -->
+<div class="day-content" id="day3">
+  <div class="day-banner d3">
+    <div class="day-title">День 3 — Несколько изменений подряд</div>
+    <div class="day-sub">Умножение коэффициентов + три типичные ловушки</div>
+  </div>
+
+  <div class="dialog"><div class="avatar tim">Т</div><div class="bubble tim">Цена +10%, потом −10%. Вернулись к началу?</div></div>
+  <div class="dialog"><div class="avatar sofia">С</div><div class="bubble sofia">Нет. Именно это сегодня и разберём.</div></div>
+
+  <div class="card-info purple">
+    <div class="info-title">📌 Почему нельзя складывать проценты?</div>
+    <div class="card-info red" style="margin:8px 0;">
+      <div class="info-body">ОШИБКА: +10%, потом −10% = 0% изменения? ← НЕПРАВИЛЬНО!</div>
+    </div>
+    <div class="code-block">ПРАВИЛЬНО: 100€ × 1,1 = 110€ → 110€ × 0,9 = 99€
+→ общее изменение −1%!</div>
+    <div class="info-body" style="font-weight:700;margin-top:8px;">ПРАВИЛО: при нескольких изменениях подряд — УМНОЖАЕМ коэффициенты</div>
+    <div class="code-block">Общий коэффициент = k₁ × k₂ × k₃ × ...
+Общее изменение % = (коэффициент − 1) × 100</div>
+  </div>
+
+  <div class="card-info purple">
+    <div class="info-title">📌 Три типичные ловушки</div>
+    <table class="data-table purple" style="margin:0;">
+      <tr><th>Ловушка</th><th>Ошибка</th><th>Правильно</th></tr>
+      <tr><td>+p%, потом −p% = 0%?</td><td>✗</td><td>1,1×0,9=0,99 → −1%</td></tr>
+      <tr><td>−p%, потом +p% = 0%?</td><td>✗</td><td>0,9×1,1=0,99 → −1% (то же самое!)</td></tr>
+      <tr><td>+p% + +p% = +2p%?</td><td>✗</td><td>1,1×1,1=1,21 → +21%, а не +20%!</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 3.1</div>
+    <div class="task-title">Найди общий коэффициент и изменение</div>
+    <div id="task31"></div>
+    <div class="btn-row">
+      <button class="btn-check purple" onclick="check31()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset31()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans31"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★ Задание 3.2</div>
+    <div class="task-title">Новое значение после нескольких изменений</div>
+    <div id="task32"></div>
+    <div class="btn-row">
+      <button class="btn-check purple" onclick="check32()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset32()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans32"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★★ Задание 3.4</div>
+    <div class="task-title">Найди начальное значение после нескольких изменений</div>
+    <table class="data-table purple">
+      <tr><th>Задача</th><th>Расчёт</th><th>Ответ</th></tr>
+      <tr><td>+10% и +5% → 231€. Начальная?</td><td>231÷(1,1×1,05)</td><td>200€</td></tr>
+      <tr><td>Две скидки по 20% → 64€. Начальная?</td><td>64÷(0,8×0,8)</td><td>100€</td></tr>
+      <tr><td>+20%, −30% → 84€. Начальная?</td><td>84÷(1,2×0,7)</td><td>100€</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">★★ Задание 3.5</div>
+    <div class="task-title">Сложная таблица</div>
+    <div id="task35"></div>
+    <div class="btn-row">
+      <button class="btn-check purple" onclick="check35()">Проверить ✓</button>
+      <button class="btn-clear" onclick="reset35()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ans35"></div>
+  </div>
+
+  <div class="card">
+    <div class="task-num">Пример 3.7</div>
+    <div class="task-title">Бонус Софии — реальные задачи</div>
+    <div class="info-body" style="margin-bottom:6px;"><strong>Задача 1 — Акция Tesla:</strong> 100€. М1:+20%, М2:−15%, М3:+10%</div>
+    <table class="data-table">
+      <tr><td>100 × 1,2 × 0,85 × 1,1</td><td>112,2€ (+12,2% всего)</td></tr>
+    </table>
+    <div class="info-body" style="margin:10px 0 6px;"><strong>Задача 2 — Ноутбук 549€:</strong> сначала −5%, потом −20%</div>
+    <table class="data-table">
+      <tr><th>Вопрос</th><th>Ответ</th></tr>
+      <tr><td>а) Финальная цена?</td><td>549×0,95×0,8 = 417,24€</td></tr>
+      <tr><td>б) Скидка в евро?</td><td>549−417,24 = 131,76€</td></tr>
+      <tr><td>в) Скидка в %?</td><td>≈ −24%</td></tr>
+      <tr><td>г) Равно ли скидке 25%?</td><td>✗ — 549×0,75=411,75€. Разница 5,49€</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══ ДЕНЬ 4 ══ -->
+<div class="day-content" id="day4">
+  <div class="day-banner d4">
+    <div class="day-title">День 4 — Финальный тест</div>
+    <div class="day-sub">20 вопросов по всему курсу 🏆</div>
+  </div>
+
+  <div class="dialog"><div class="avatar tim">Т</div><div class="bubble tim">Четыре недели. Четыре модуля. Сегодня — финальный тест.</div></div>
+  <div class="dialog"><div class="avatar sofia">С</div><div class="bubble sofia">20 вопросов по всему курсу. Готов?</div></div>
+
+  <div class="card-info red">
+    <div class="info-title">📌 Шпаргалка перед тестом</div>
+    <table class="data-table red" style="margin:0;">
+      <tr><th>Вопрос</th><th>Формула</th></tr>
+      <tr><td>Найти W</td><td>W = G × p ÷ 100</td></tr>
+      <tr><td>Найти p%</td><td>p = W ÷ G × 100</td></tr>
+      <tr><td>Найти G</td><td>G = W × 100 ÷ p</td></tr>
+      <tr><td>Новое после изменения</td><td>новое = старое × (1 ± p/100)</td></tr>
+      <tr><td>Процент изменения</td><td>p = (новое−старое) ÷ старое × 100</td></tr>
+      <tr><td>Несколько изменений подряд</td><td>умножаем коэффициенты</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="task-num">🏆 Финальный тест</div>
+    <div class="task-title">20 вопросов</div>
+    <div id="finalTest"></div>
+    <div class="btn-row">
+      <button class="btn-check red" onclick="checkFinalTest()">Проверить весь тест ✓</button>
+      <button class="btn-clear" onclick="resetFinalTest()">Сбросить</button>
+    </div>
+    <div class="answer-box" id="ansFinalTest"></div>
+  </div>
+
+  <div class="card" id="courseCompleteCard" style="display:none;background:linear-gradient(135deg,#FEF3C7,#FEF9C3);">
+    <div style="text-align:center;">
+      <div style="font-size:24px;font-weight:800;color:var(--amber-d);margin-bottom:12px;">🏆 КУРС ЗАВЕРШЁН!</div>
+      <div style="font-size:14px;line-height:2;text-align:left;">
+        ✅ Модуль 1: читать проценты в трёх формах<br>
+        ✅ Модуль 2: находить часть — и считать в уме<br>
+        ✅ Модуль 3: находить целое — и не ошибаться со старой ценой<br>
+        ✅ Модуль 4: считать изменения — и не складывать проценты
+      </div>
+      <div style="font-size:16px;font-weight:700;color:var(--red-d);margin-top:16px;font-style:italic;">
+        «От чего этот процент? Какая база? Абсолютное или относительное?»
+      </div>
+      <div style="font-size:12px;color:var(--mid);margin-top:16px;">Оксана Русанова • Pro100%</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+const dayDone=[false,false,false,false];
+const taskDone={};
+
+function updateProgress(){
+  const done=dayDone.filter(Boolean).length;
+  const pct=done/4*100;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressPct').textContent=Math.round(pct)+'%';
+}
+function checkDayComplete(day){
+  const req={0:['t11','t12','t14'],1:['t21','t22','t23'],2:['t31','t32','t35'],3:['t40']};
+  if(req[day]&&req[day].every(t=>taskDone[t])&&!dayDone[day]){
+    dayDone[day]=true;updateProgress();
+    document.getElementById('tab'+(day+1)).classList.add('done');
+  }
+}
+function switchDay(n){
+  document.querySelectorAll('.day-content').forEach(d=>d.classList.remove('active'));
+  document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('day'+n).classList.add('active');
+  document.getElementById('tab'+n).classList.add('active');
+  document.getElementById('progressText').textContent='День '+n+' из 4';
+}
+function showAnswer(id,html,ok){
+  const el=document.getElementById(id);
+  el.innerHTML=html;el.className='answer-box visible';
+  el.style.background=ok?'var(--green-l)':'var(--red-l)';
+  el.style.borderColor=ok?'#86EFAC':'#FCA5A5';
+  el.style.color=ok?'#166534':'#991B1B';
+}
+function inp(id,w=60,ph='?'){return `<input type="text" id="${id}" class="fill-input" style="width:${w}px;" placeholder="${ph}">`;}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():null;}
+function nval(id){const v=val(id);if(v===null||v==='')return null;return parseFloat(v.replace(',','.'));}
+
+// ══ ДЕНЬ 1 ══
+function initTask11(){
+  const items=[
+    {sit:'а) 80€ увеличить на 10%',k:'1,1',w:'88€'},
+    {sit:'б) 120 уменьшить на 25%',k:'0,75',w:'90'},
+    {sit:'в) 50€ увеличить на 30%',k:'1,3',w:'65€'},
+    {sit:'г) 200 уменьшить на 15%',k:'0,85',w:'170'},
+    {sit:"д) 75€ увеличить на 20%",k:'1,2',w:'90€'},
+    {sit:'е) 400 уменьшить на 5%',k:'0,95',w:'380'},
+  ];
+  const wrap=document.getElementById('task11');wrap.innerHTML='';
+  items.forEach((it,i)=>{
+    wrap.innerHTML+=`<div class="task-item"><div style="font-size:13px;font-weight:600;margin-bottom:6px;">${it.sit}</div>
+    <div class="task-row"><span style="font-size:13px;">Коэффициент:</span>${inp('t11k'+i,55,'?')}<span style="font-size:13px;margin-left:8px;">Новое значение:</span>${inp('t11w'+i,55,'?')}</div></div>`;
+  });
+}
+function check11(){
+  const a=[{k:'1,1',w:'88€'},{k:'0,75',w:'90'},{k:'1,3',w:'65€'},{k:'0,85',w:'170'},{k:'1,2',w:'90€'},{k:'0,95',w:'380'}];
+  let ok=true,msgs=[];
+  a.forEach((x,i)=>{
+    const k=val('t11k'+i),w=val('t11w'+i);
+    if(k===x.k&&(w===x.w||w===x.w.replace('€','')))msgs.push(`✅ ${String.fromCharCode(1072+i)}): верно!`);
+    else{msgs.push(`❌ ${String.fromCharCode(1072+i)}): попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans11',msgs.join('<br>'),ok);
+  if(ok){taskDone['t11']=true;checkDayComplete(0);}
+}
+function reset11(){for(let i=0;i<6;i++)['t11k','t11w'].forEach(p=>{const el=document.getElementById(p+i);if(el)el.value='';});document.getElementById('ans11').className='answer-box';}
+
+function initTask12(){
+  const items=[
+    {sit:'а) Зарплата 2400€, повышение на 8%',opts:['0,92','1,8','1,08','0,08'],correct:'1,08'},
+    {sit:'б) Население 84 000, −4%',opts:['1,04','0,96','0,4','1,4'],correct:'0,96'},
+    {sit:'в) Цена выросла на 2,5%',opts:['1,25','0,975','1,025','2,5'],correct:'1,025'},
+    {sit:'г) Вес снизился на 0,5%',opts:['0,5','1,005','0,995','0,05'],correct:'0,995'},
+  ];
+  const wrap=document.getElementById('task12');wrap.innerHTML='';
+  items.forEach((it,i)=>{
+    wrap.innerHTML+=`<div class="task-item" style="margin-bottom:8px;"><div style="font-size:13px;font-weight:600;margin-bottom:6px;">${it.sit}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">${it.opts.map(o=>`<button class="pct-btn" id="t12_${i}_${o.replace(/[^0-9]/g,'')}" onclick="selT12(${i},'${o}')">${o}</button>`).join('')}</div></div>`;
+  });
+}
+const t12sel={};
+function selT12(i,v){
+  t12sel[i]=v;
+  const items=[['0,92','1,8','1,08','0,08'],['1,04','0,96','0,4','1,4'],['1,25','0,975','1,025','2,5'],['0,5','1,005','0,995','0,05']];
+  items[i].forEach(o=>{const id='t12_'+i+'_'+o.replace(/[^0-9]/g,'');const el=document.getElementById(id);if(el){el.className='pct-btn'+(o===v?' selected':'');if(o===v)el.setAttribute('style','background:#2563EB!important;border-color:#2563EB!important;color:white!important;');else el.removeAttribute('style');}});
+}
+function check12(){
+  const correct=['1,08','0,96','1,025','0,995'];
+  let ok=true,msgs=[];
+  correct.forEach((c,i)=>{
+    if(t12sel[i]===c)msgs.push(`✅ ${String.fromCharCode(1072+i)}): верно!`);
+    else{msgs.push(`❌ ${String.fromCharCode(1072+i)}): попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans12',msgs.join('<br>'),ok);
+  if(ok){taskDone['t12']=true;checkDayComplete(0);}
+}
+
+function initTask14(){
+  const rows=[
+    {old:'50€',ch:'+10%',given:false},{old:'180€',ch:'−20%',given:false},
+    {old:'720',ch:'+2,5%',given:false},{old:'95€',ch:'−5%',given:false},
+  ];
+  const wrap=document.getElementById('task14');
+  let html=`<table class="data-table"><tr><th>Старая цена</th><th>Изменение</th><th>Коэффициент</th><th>Новая цена</th></tr>`;
+  rows.forEach((r,i)=>{
+    html+=`<tr><td>${r.old}</td><td>${r.ch}</td><td>${inp('t14k'+i,55,'')}</td><td>${inp('t14w'+i,60,'')}</td></tr>`;
+  });
+  html+='</table>';
+  wrap.innerHTML=html;
+}
+function check14(){
+  const a=[{k:'1,1',w:'55€'},{k:'0,8',w:'144€'},{k:'1,025',w:'738'},{k:'0,95',w:'90,25€'}];
+  let ok=true,msgs=[];
+  a.forEach((x,i)=>{
+    const k=val('t14k'+i),w=val('t14w'+i);
+    if(k===x.k&&(w===x.w||w===x.w.replace('€','')))msgs.push(`✅ Строка ${i+1}: верно!`);
+    else{msgs.push(`❌ Строка ${i+1}: попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans14',msgs.join('<br>'),ok);
+  if(ok){taskDone['t14']=true;checkDayComplete(0);}
+}
+function reset14(){for(let i=0;i<4;i++)['t14k','t14w'].forEach(p=>{const el=document.getElementById(p+i);if(el)el.value='';});document.getElementById('ans14').className='answer-box';}
+
+// ══ ДЕНЬ 2 ══
+function initTask21(){
+  const rows=[{a:72,b:90},{a:50,b:49},{a:60,b:114},{a:80,b:124},{a:50,b:42},{a:25,b:10}];
+  const wrap=document.getElementById('task21');
+  let html=`<table class="data-table green"><tr><th>Было</th><th>Стало</th><th>Изменение %</th></tr>`;
+  rows.forEach((r,i)=>{html+=`<tr><td>${r.a}</td><td>${r.b}</td><td>${inp('t21'+i,60,'')} %</td></tr>`;});
+  html+='</table>';wrap.innerHTML=html;
+}
+function check21(){
+  const ans=[25,-2,90,55,-16,-60];
+  let ok=true,msgs=[];
+  ans.forEach((a,i)=>{
+    const v=nval('t21'+i);
+    if(v===a)msgs.push(`✅ Строка ${i+1}: верно!`);
+    else{msgs.push(`❌ Строка ${i+1}: попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans21',msgs.join('<br>'),ok);
+  if(ok){taskDone['t21']=true;checkDayComplete(1);}
+}
+function reset21(){for(let i=0;i<6;i++){const el=document.getElementById('t21'+i);if(el)el.value='';}document.getElementById('ans21').className='answer-box';}
+
+function initTask22(){
+  const rows=[{a:72,b:90},{a:50,b:49},{a:60,b:114},{a:80,b:124},{a:50,b:42},{a:25,b:10}];
+  const wrap=document.getElementById('task22');
+  let html=`<table class="data-table green"><tr><th>Старое</th><th>Новое</th><th>Абсолютное</th><th>Относительное %</th></tr>`;
+  rows.forEach((r,i)=>{html+=`<tr><td>${r.a}</td><td>${r.b}</td><td>${inp('t22a'+i,55,'')}</td><td>${inp('t22p'+i,55,'')} %</td></tr>`;});
+  html+='</table>';wrap.innerHTML=html;
+}
+function check22(){
+  const ans=[{a:18,p:25},{a:-1,p:-2},{a:54,p:90},{a:44,p:55},{a:-8,p:-16},{a:-15,p:-60}];
+  let ok=true,msgs=[];
+  ans.forEach((x,i)=>{
+    const av=nval('t22a'+i),pv=nval('t22p'+i);
+    if(av===x.a&&pv===x.p)msgs.push(`✅ Строка ${i+1}: верно!`);
+    else{msgs.push(`❌ Строка ${i+1}: попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans22',msgs.join('<br>'),ok);
+  if(ok){taskDone['t22']=true;checkDayComplete(1);}
+}
+function reset22(){for(let i=0;i<6;i++)['t22a','t22p'].forEach(p=>{const el=document.getElementById(p+i);if(el)el.value='';});document.getElementById('ans22').className='answer-box';}
+
+function initTask23(){
+  const items=[
+    {sit:'а) Было 100, стало 110',ans:'+10%'},{sit:'б) Было 200, стало 150',ans:'−25%'},
+    {sit:'в) Было 80, стало 100',ans:'+25%'},{sit:'г) Было 50, стало 75',ans:'+50%'},
+    {sit:'д) Было 400, стало 300',ans:'−25%'},{sit:'е) Было 1000, стало 1250',ans:'+25%'},
+  ];
+  const wrap=document.getElementById('task23');wrap.innerHTML='';
+  items.forEach((it,i)=>{
+    wrap.innerHTML+=`<div class="task-item"><div class="task-row"><span style="font-size:13px;">${it.sit}</span>${inp('t23_'+i,70,'?')}</div></div>`;
+  });
+}
+function check23(){
+  const ans=['+10%','-25%','+25%','+50%','-25%','+25%'];
+  let ok=true,msgs=[];
+  ans.forEach((a,i)=>{
+    const v=val('t23_'+i);
+    const norm=v?v.replace('％','%').replace('−','-').replace(/\s/g,''):'';
+    if(norm===a||norm===a.replace('+',''))msgs.push(`✅ ${String.fromCharCode(1072+i)}): верно!`);
+    else{msgs.push(`❌ ${String.fromCharCode(1072+i)}): попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans23',msgs.join('<br>'),ok);
+  if(ok){taskDone['t23']=true;checkDayComplete(1);}
+}
+function reset23(){for(let i=0;i<6;i++){const el=document.getElementById('t23_'+i);if(el)el.value='';}document.getElementById('ans23').className='answer-box';}
+
+// ══ ДЕНЬ 3 ══
+function initTask31(){
+  const items=[
+    {sit:'+10%, потом −10%',k:'1,1 × 0,9 = 0,99'},{sit:'−20%, потом +20%',k:'0,8 × 1,2 = 0,96'},
+    {sit:'+25%, потом +25%',k:'1,25 × 1,25 = 1,5625'},{sit:'−50%, потом −50%',k:'0,5 × 0,5 = 0,25'},
+  ];
+  const wrap=document.getElementById('task31');wrap.innerHTML='';
+  items.forEach((it,i)=>{
+    wrap.innerHTML+=`<div class="task-item"><div style="font-size:13px;font-weight:600;margin-bottom:6px;">${it.sit}</div>
+    <div class="task-row"><span style="font-size:13px;">Коэффициент: ${it.k}. Общее изменение:</span>${inp('t31p'+i,55,'')} %</div></div>`;
+  });
+}
+function check31(){
+  const a=[{p:'-1'},{p:'-4'},{p:'56,25'},{p:'-75'}];
+  let ok=true,msgs=[];
+  a.forEach((x,i)=>{
+    const p=val('t31p'+i);
+    const pn=p?p.replace('−','-'):'';
+    if(pn===x.p)msgs.push(`✅ ${String.fromCharCode(1072+i)}): верно!`);
+    else{msgs.push(`❌ ${String.fromCharCode(1072+i)}): попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans31',msgs.join('<br>'),ok);
+  if(ok){taskDone['t31']=true;checkDayComplete(2);}
+}
+function reset31(){for(let i=0;i<4;i++){const el=document.getElementById('t31p'+i);if(el)el.value='';}document.getElementById('ans31').className='answer-box';}
+
+function initTask32(){
+  const rows=[
+    {start:'200€',ch:'−20%, +10%'},{start:'500',ch:'−30%, +30%'},{start:'80€',ch:'трижды +5%'},{start:'1000',ch:'+20%, +20%, −20%'},
+  ];
+  const wrap=document.getElementById('task32');
+  let html=`<table class="data-table purple"><tr><th>Начальное</th><th>Изменения</th><th>Конечное</th></tr>`;
+  rows.forEach((r,i)=>{html+=`<tr><td>${r.start}</td><td>${r.ch}</td><td>${inp('t32_'+i,65,'')}</td></tr>`;});
+  html+='</table>';wrap.innerHTML=html;
+}
+function check32(){
+  const ans=['176€','455','92,61€','1152'];
+  let ok=true,msgs=[];
+  ans.forEach((a,i)=>{
+    const v=val('t32_'+i);
+    if(v===a||v===a.replace('€',''))msgs.push(`✅ Строка ${i+1}: верно!`);
+    else{msgs.push(`❌ Строка ${i+1}: попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans32',msgs.join('<br>'),ok);
+  if(ok){taskDone['t32']=true;checkDayComplete(2);}
+}
+function reset32(){for(let i=0;i<4;i++){const el=document.getElementById('t32_'+i);if(el)el.value='';}document.getElementById('ans32').className='answer-box';}
+
+function initTask35(){
+  const rows=[{start:'100€',ch:'+10%, −10%'},{start:'200',ch:'−25%, +25%'},{start:'500€',ch:'+20%, +20%'},{start:'80',ch:'−50%, −50%'}];
+  const wrap=document.getElementById('task35');
+  let html=`<table class="data-table purple"><tr><th>Начальное</th><th>Изменения</th><th>Конечное</th><th>Изменение %</th></tr>`;
+  rows.forEach((r,i)=>{html+=`<tr><td>${r.start}</td><td>${r.ch}</td><td>${inp('t35w'+i,60,'')}</td><td>${inp('t35p'+i,55,'')} %</td></tr>`;});
+  html+='</table>';wrap.innerHTML=html;
+}
+function check35(){
+  const ans=[{w:'99€',p:'-1'},{w:'187,5',p:'-6,25'},{w:'720€',p:'44'},{w:'20',p:'-75'}];
+  let ok=true,msgs=[];
+  ans.forEach((x,i)=>{
+    const w=val('t35w'+i),p=val('t35p'+i);
+    const pn=p?p.replace('−','-'):'';
+    if((w===x.w||w===x.w.replace('€',''))&&pn===x.p)msgs.push(`✅ Строка ${i+1}: верно!`);
+    else{msgs.push(`❌ Строка ${i+1}: попробуй ещё раз`);ok=false;}
+  });
+  showAnswer('ans35',msgs.join('<br>'),ok);
+  if(ok){taskDone['t35']=true;checkDayComplete(2);}
+}
+function reset35(){for(let i=0;i<4;i++)['t35w','t35p'].forEach(p=>{const el=document.getElementById(p+i);if(el)el.value='';});document.getElementById('ans35').className='answer-box';}
+
+// ══ ДЕНЬ 4 — ФИНАЛЬНЫЙ ТЕСТ (20 вопросов) ══
+function initFinalTest(){
+  const items=[
+    {q:'1. Сколько процентов закрашено, если закрашено 25 клеточек из 100?',a:'25'},
+    {q:'2. 1/4 в процентах = ?',a:'25'},
+    {q:'3. 25% от 80 = ?',a:'20'},
+    {q:'4. 6 от 24 = ?%',a:'25'},
+    {q:'5. 15 — это 20% от G. G=?',a:'75'},
+    {q:'6. Скидка 25%, новая цена 36€. Старая цена=?',a:'48'},
+    {q:'7. 200€ + 15%. Новое значение=?',a:'230'},
+    {q:'8. Было 50, стало 40. Изменение=?% (со знаком)',a:'-20'},
+    {q:'9. +10%, потом −10%. Общее изменение=?% (со знаком)',a:'-1'},
+    {q:'10. 0,5% от 4000=?',a:'20'},
+    {q:'11. 120 — это 150% от G. G=?',a:'80'},
+    {q:'12. +8%, новая зарплата 2700€. Старая зарплата=?',a:'2500'},
+    {q:'13. 1000€ × 1,05 × 1,05 = ? (округли до сотых)',a:'1102,5'},
+    {q:'14. Было 3%, стало 9%. На сколько процентных пунктов изменение?',a:'6'},
+    {q:'15. 30% от 120 = ?',a:'36'},
+    {q:'16. Было 80, стало 100. Изменение=?% (со знаком)',a:'25'},
+    {q:'17. Скидка 20%, новая цена 64€. Старая цена=?',a:'80'},
+    {q:'18. 150€ +30%. Новое значение=?',a:'195'},
+    {q:'19. +20%, потом −20%. Общий коэффициент=? (через запятую, напр. 0,96)',a:'0,96'},
+    {q:'20. 45 — это 30% от G. G=?',a:'150'},
+  ];
+  const wrap=document.getElementById('finalTest');wrap.innerHTML='';
+  items.forEach((it,i)=>{
+    wrap.innerHTML+=`<div class="task-item"><div class="task-row"><span style="font-size:13px;">${it.q}</span>${inp('tf_'+i,70,'?')}</div></div>`;
+  });
+}
+function checkFinalTest(){
+  const ans=['25','25','20','25','75','48','230','-20','-1','20','80','2500','1102,5','6','36','25','80','195','0,96','150'];
+  let ok=true,msgs=[],correctCount=0;
+  ans.forEach((a,i)=>{
+    const v=val('tf_'+i);
+    const vn=v?v.replace('€','').replace('%','').replace('−','-').trim():'';
+    if(vn===a){msgs.push(`✅ ${i+1})`);correctCount++;}
+    else{msgs.push(`❌ ${i+1})`);ok=false;}
+  });
+  const summary=`<div style="font-size:16px;font-weight:700;margin-bottom:10px;">Результат: ${correctCount} з 20 правильно</div>`+msgs.join(' &nbsp; ');
+  showAnswer('ansFinalTest',summary,ok);
+  if(ok){
+    taskDone['t40']=true;checkDayComplete(3);
+    document.getElementById('courseCompleteCard').style.display='block';
+  }
+}
+function resetFinalTest(){for(let i=0;i<20;i++){const el=document.getElementById('tf_'+i);if(el)el.value='';}document.getElementById('ansFinalTest').className='answer-box';}
+
+window.onload=function(){
+  initTask11();initTask12();initTask14();
+  initTask21();initTask22();initTask23();
+  initTask31();initTask32();initTask35();
+  initFinalTest();
+};
+</script>
+</body>
+</html>
